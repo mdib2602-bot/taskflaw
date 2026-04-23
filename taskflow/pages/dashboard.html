@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">T</div>
+      <span class="sidebar-logo-text">TaskFlow</span>
+    </div>
+
+    <div class="nav-section-label">Menu</div>
+    <a class="nav-item active" href="dashboard.html">
+      <span class="nav-icon">⊞</span> Dashboard
+    </a>
+    <a class="nav-item" href="tasks.html">
+      <span class="nav-icon">✦</span> All Tasks
+      <span class="nav-badge" id="badge-pending">0</span>
+    </a>
+    <a class="nav-item" href="upcoming.html">
+      <span class="nav-icon">◷</span> Upcoming
+    </a>
+    <a class="nav-item" href="completed.html">
+      <span class="nav-icon">✓</span> Completed
+    </a>
+
+    <div class="sidebar-bottom">
+      <div class="user-card">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Student</div>
+          <div class="user-role">Student</div>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Logout">↩</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title" id="greet-title">Good morning!</div>
+        <div class="page-subtitle" id="greet-sub">Here's your study overview</div>
+      </div>
+      <button class="btn-add" onclick="openModal()">＋ New Task</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card teal">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-meta">all tasks</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="stat-pending">0</div>
+        <div class="stat-meta">to complete</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value" id="stat-overdue">0</div>
+        <div class="stat-meta">past deadline</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="stat-done">0</div>
+        <div class="stat-meta">finished</div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <span class="progress-title">Overall Progress</span>
+        <span class="progress-pct" id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Due Soon -->
+    <div class="section-title">Due Soon</div>
+    <div class="task-list" id="dashboard-tasks"></div>
+  </main>
+
+  <!-- Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Add New Task</div>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Task Title *</label>
+        <input class="form-input" id="task-title-input" placeholder="e.g. Write literature review">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="task-desc-input" placeholder="Add details or notes…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Deadline *</label>
+          <input class="form-input" type="date" id="task-deadline-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="task-priority-input">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="task-category-input">
+          <option value="Assignment">Assignment</option>
+          <option value="Exam">Exam / Test</option>
+          <option value="Project">Project</option>
+          <option value="Reading">Reading</option>
+          <option value="Lab">Lab / Practical</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-save" onclick="saveTask()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirm -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="confirm-dialog">
+      <div class="confirm-title">Delete Task?</div>
+      <div class="confirm-sub">This action cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeConfirm()">Cancel</button>
+        <button class="btn-danger" onclick="confirmDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/tasks.js"></script>
+  <script src="../js/dashboard.js"></script>
+
+</body>
+</html>
