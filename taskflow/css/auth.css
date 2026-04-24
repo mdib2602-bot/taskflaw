@@ -12,18 +12,22 @@
 #auth-screen::before {
   content: '';
   position: absolute;
-  width: 600px; height: 600px;
+  width: 600px;
+  height: 600px;
   background: radial-gradient(circle, #E1F5EE 0%, transparent 70%);
-  top: -200px; right: -200px;
+  top: -200px;
+  right: -200px;
   pointer-events: none;
 }
 
 #auth-screen::after {
   content: '';
   position: absolute;
-  width: 400px; height: 400px;
+  width: 400px;
+  height: 400px;
   background: radial-gradient(circle, #FAEEDA 0%, transparent 70%);
-  bottom: -150px; left: -100px;
+  bottom: -150px;
+  left: -100px;
   pointer-events: none;
 }
 
@@ -47,7 +51,8 @@
 }
 
 .auth-logo-icon {
-  width: 36px; height: 36px;
+  width: 36px;
+  height: 36px;
   background: var(--teal);
   border-radius: 10px;
   display: flex;
@@ -107,7 +112,7 @@
 .tab-btn.active {
   background: var(--surface);
   color: var(--text);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
 }
 
 .auth-error {
@@ -129,8 +134,11 @@
   padding: 10px 14px;
   font-size: 13px;
   margin-bottom: 1rem;
+  display: none;
 }
 
 @media (max-width: 480px) {
-  .auth-card { padding: 2rem 1.5rem; }
+  .auth-card {
+    padding: 2rem 1.5rem;
+  }
 }

@@ -1,11 +1,29 @@
 
 const currentUser = getCurrentUser();
-if (!currentUser) {
+const token = getToken();
+if (!currentUser || !token) {
   window.location.href = '../index.html';
 }
 
-// Load this user's tasks
-let tasks = getTasks(currentUser.email);
+let tasks = [];
+
+async function loadTasks() {
+  try {
+    tasks = await apiGetTasks();
+    if (typeof refreshPage === 'function') {
+      refreshPage();
+    }
+    updateBadge();
+  } catch (error) {
+    console.error("Failed to load tasks:", error);
+    if (error.message.includes('Access denied')) {
+      handleLogout();
+    }
+  }
+}
+
+// Load tasks when script starts
+loadTasks();
 
 (function initSidebar() {
   const initials = currentUser.name
@@ -16,9 +34,9 @@ let tasks = getTasks(currentUser.email);
     .toUpperCase();
 
   const avatarEl = document.getElementById('sidebar-avatar');
-  const nameEl   = document.getElementById('sidebar-name');
+  const nameEl = document.getElementById('sidebar-name');
   if (avatarEl) avatarEl.textContent = initials;
-  if (nameEl)   nameEl.textContent   = currentUser.name.split(' ')[0];
+  if (nameEl) nameEl.textContent = currentUser.name.split(' ')[0];
 
   updateBadge();
 })();
@@ -26,7 +44,7 @@ let tasks = getTasks(currentUser.email);
 function updateBadge() {
   const badge = document.getElementById('badge-pending');
   if (badge) {
-    badge.textContent = tasks.filter(t => !t.done).length;
+    badge.textContent = tasks.filter(t => !t.completed).length;
   }
 }
 
@@ -54,8 +72,8 @@ function formatDate(d) {
 function toast(msg, type = 'success') {
   const t = document.getElementById('toast');
   if (!t) return;
-  t.textContent  = msg;
-  t.className    = 'toast show ' + type;
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
   setTimeout(() => { t.className = 'toast'; }, 2800);
 }
 
@@ -81,16 +99,16 @@ function emptyHTML(msg) {
 /**
  * Category badge colour map.
  */
-const catBg   = { Assignment:'#E1F5EE', Exam:'#FCEBEB', Project:'#FAEEDA', Reading:'#EAF3DE', Lab:'#E6F1FB', Other:'#F1EFE8' };
-const catText = { Assignment:'#085041', Exam:'#791F1F', Project:'#633806', Reading:'#27500A', Lab:'#0C447C', Other:'#444441' };
+const catBg = { Assignment: '#E1F5EE', Exam: '#FCEBEB', Project: '#FAEEDA', Reading: '#EAF3DE', Lab: '#E6F1FB', Other: '#F1EFE8' };
+const catText = { Assignment: '#085041', Exam: '#791F1F', Project: '#633806', Reading: '#27500A', Lab: '#0C447C', Other: '#444441' };
 
 function taskCardHTML(task) {
-  const overdue = isOverdue(task.deadline) && !task.done;
-  const du      = daysUntil(task.deadline);
-  const cat     = task.category || 'Other';
+  const overdue = isOverdue(task.deadline) && !task.completed;
+  const du = daysUntil(task.deadline);
+  const cat = task.category || 'Other';
 
   let deadlineBadge = '';
-  if (task.done) {
+  if (task.completed) {
     deadlineBadge = '<span class="badge badge-done">✓ Completed</span>';
   } else if (overdue) {
     deadlineBadge = `<span class="badge badge-overdue">⚠ Overdue · ${formatDate(task.deadline)}</span>`;
@@ -103,9 +121,9 @@ function taskCardHTML(task) {
   }
 
   return `
-    <div class="task-card${task.done ? ' done' : ''}" id="tc-${task.id}">
+    <div class="task-card${task.completed ? ' done' : ''}" id="tc-${task.id}">
       <div class="priority-dot priority-${task.priority || 'medium'}"></div>
-      <div class="task-check${task.done ? ' checked' : ''}" onclick="toggleTask('${task.id}')"></div>
+      <div class="task-check${task.completed ? ' checked' : ''}" onclick="toggleTask('${task.id}')"></div>
       <div class="task-body">
         <div class="task-title">${escHTML(task.title)}</div>
         ${task.description ? `<div class="task-desc">${escHTML(task.description)}</div>` : ''}
@@ -124,24 +142,30 @@ function taskCardHTML(task) {
 /* ── TASK OPERATIONS ──────────────────────────── */
 
 /**
- * Toggle a task's done state, then persist and refresh.
+ * Toggle a task's completed state, then persist and refresh.
  * @param {string} id
  */
-function toggleTask(id) {
+async function toggleTask(id) {
   const task = tasks.find(t => t.id === id);
   if (!task) return;
 
-  task.done        = !task.done;
-  task.completedAt = task.done ? new Date().toISOString() : null;
+  const originalDone = task.completed;
+  task.completed = !task.completed;
 
-  persist();
-  toast(task.done ? 'Marked as complete!' : 'Marked as pending');
-  refreshPage();
-}
-
-function persist() {
-  saveTasks(currentUser.email, tasks);
+  // Optimistic UI update
   updateBadge();
+  if (typeof refreshPage === 'function') refreshPage();
+
+  try {
+    await apiUpdateTask(id, { completed: task.completed });
+    toast(task.completed ? 'Marked as complete!' : 'Marked as pending');
+  } catch (error) {
+    // Revert on failure
+    task.completed = originalDone;
+    updateBadge();
+    if (typeof refreshPage === 'function') refreshPage();
+    toast('Error updating task', 'error');
+  }
 }
 
 
@@ -153,14 +177,14 @@ function openModal(editId) {
 
   if (editId) {
     const t = tasks.find(x => x.id === editId);
-    document.getElementById('task-title-input').value    = t.title;
-    document.getElementById('task-desc-input').value     = t.description || '';
-    document.getElementById('task-deadline-input').value = t.deadline    || '';
-    document.getElementById('task-priority-input').value = t.priority    || 'medium';
-    document.getElementById('task-category-input').value = t.category    || 'Assignment';
+    document.getElementById('task-title-input').value = t.title;
+    document.getElementById('task-desc-input').value = t.description || '';
+    document.getElementById('task-deadline-input').value = t.deadline || '';
+    document.getElementById('task-priority-input').value = t.priority || 'medium';
+    document.getElementById('task-category-input').value = t.category || 'Assignment';
   } else {
-    document.getElementById('task-title-input').value    = '';
-    document.getElementById('task-desc-input').value     = '';
+    document.getElementById('task-title-input').value = '';
+    document.getElementById('task-desc-input').value = '';
     document.getElementById('task-deadline-input').value = '';
     document.getElementById('task-priority-input').value = 'medium';
     document.getElementById('task-category-input').value = 'Assignment';
@@ -177,12 +201,12 @@ function closeModal() {
   editingId = null;
 }
 
-function saveTask() {
-  const titleInput    = document.getElementById('task-title-input');
+async function saveTask() {
+  const titleInput = document.getElementById('task-title-input');
   const deadlineInput = document.getElementById('task-deadline-input');
 
-  const title    = titleInput.value.trim();
-  const desc     = document.getElementById('task-desc-input').value.trim();
+  const title = titleInput.value.trim();
+  const desc = document.getElementById('task-desc-input').value.trim();
   const deadline = deadlineInput.value;
   const priority = document.getElementById('task-priority-input').value;
   const category = document.getElementById('task-category-input').value;
@@ -198,27 +222,20 @@ function saveTask() {
     return;
   }
 
-  if (editingId) {
-    const idx = tasks.findIndex(t => t.id === editingId);
-    tasks[idx] = { ...tasks[idx], title, description: desc, deadline, priority, category };
-    toast('Task updated ✓');
-  } else {
-    tasks.push({
-      id:          generateId(),
-      title,
-      description: desc,
-      deadline,
-      priority,
-      category,
-      done:        false,
-      createdAt:   new Date().toISOString()
-    });
-    toast('Task added ✓');
-  }
+  try {
+    if (editingId) {
+      await apiUpdateTask(editingId, { title, description: desc, deadline, priority, category });
+      toast('Task updated ✓');
+    } else {
+      await apiCreateTask({ title, description: desc, deadline, priority, category });
+      toast('Task added ✓');
+    }
 
-  persist();
-  closeModal();
-  refreshPage();
+    closeModal();
+    await loadTasks(); // Refresh from server
+  } catch (error) {
+    toast('Error saving task', 'error');
+  }
 }
 
 
@@ -234,12 +251,15 @@ function closeConfirm() {
   deleteId = null;
 }
 
-function confirmDelete() {
-  tasks = tasks.filter(t => t.id !== deleteId);
-  persist();
-  closeConfirm();
-  toast('Task deleted', 'error');
-  refreshPage();
+async function confirmDelete() {
+  try {
+    await apiDeleteTask(deleteId);
+    toast('Task deleted', 'error');
+    closeConfirm();
+    await loadTasks(); // Refresh from server
+  } catch (error) {
+    toast('Error deleting task', 'error');
+  }
 }
 
 

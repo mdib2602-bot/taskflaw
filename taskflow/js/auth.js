@@ -2,8 +2,8 @@
 function switchTab(tab) {
   const isLogin = (tab === 'login');
 
-  document.getElementById('form-login').style.display    = isLogin ? 'block' : 'none';
-  document.getElementById('form-register').style.display = isLogin ? 'none'  : 'block';
+  document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
+  document.getElementById('form-register').style.display = isLogin ? 'none' : 'block';
 
   document.getElementById('tab-login').classList.toggle('active', isLogin);
   document.getElementById('tab-register').classList.toggle('active', !isLogin);
@@ -29,30 +29,29 @@ function hideError() {
   document.getElementById('auth-error').style.display = 'none';
 }
 
-function handleLogin() {
-  const email    = document.getElementById('login-email').value.trim();
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
   const password = document.getElementById('login-password').value;
 
   if (!email || !password) {
     return showError('Please fill in all fields.');
   }
 
-  const users = getUsers();
-  const user  = users.find(u => u.email === email && u.password === password);
-
-  if (!user) {
-    return showError('Invalid email or password.');
+  try {
+    const data = await apiLogin(email, password);
+    setToken(data.token);
+    setCurrentUser(data.user);
+    window.location.href = 'pages/dashboard.html';
+  } catch (error) {
+    showError(error.message || 'Invalid email or password.');
   }
-
-  setCurrentUser(user);
-  window.location.href = 'pages/dashboard.html';
 }
 
-function handleRegister() {
-  const name     = document.getElementById('reg-name').value.trim();
-  const email    = document.getElementById('reg-email').value.trim();
+async function handleRegister() {
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
   const countryCode = document.getElementById('reg-country-code').value;
-  const phone    = document.getElementById('reg-phone').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
   const password = document.getElementById('reg-password').value;
   const passwordConfirm = document.getElementById('reg-password-confirm').value;
 
@@ -87,42 +86,29 @@ function handleRegister() {
     return showError('Passwords do not match.');
   }
 
-  const users = getUsers();
-  if (users.find(u => u.email === email)) {
-    return showError('An account with this email already exists.');
+  try {
+    const data = await apiRegister(name, email, countryCode + ' ' + phone, password);
+    setToken(data.token);
+    setCurrentUser(data.user);
+
+    hideError();
+    document.getElementById('reg-name').value = '';
+    document.getElementById('reg-email').value = '';
+    document.getElementById('reg-phone').value = '';
+    document.getElementById('reg-password').value = '';
+    document.getElementById('reg-password-confirm').value = '';
+
+    // Automatically log in and go to dashboard
+    window.location.href = 'pages/dashboard.html';
+  } catch (error) {
+    showError(error.message || 'An error occurred during registration.');
   }
-
-  const newUser = {
-    id:       generateId(),
-    name:     name,
-    email:    email,
-    phone:    countryCode + ' ' + phone,
-    password: password
-  };
-
-  users.push(newUser);
-  saveUsers(users);
-
-  saveTasks(email, []);
-
-  hideError();
-  showError('✓ Account created! Please sign in with your new account.');
-  document.getElementById('reg-name').value = '';
-  document.getElementById('reg-email').value = '';
-  document.getElementById('reg-phone').value = '';
-  document.getElementById('reg-password').value = '';
-  document.getElementById('reg-password-confirm').value = '';
-  switchTab('login');
 }
 
-function handleLogout() {
-  clearCurrentUser();
-  window.location.href = '../index.html';
-}
 
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Enter') {
-    const loginForm    = document.getElementById('form-login');
+    const loginForm = document.getElementById('form-login');
     const registerForm = document.getElementById('form-register');
 
     if (loginForm && loginForm.style.display !== 'none') {

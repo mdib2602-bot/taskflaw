@@ -5,7 +5,7 @@ function renderUpcoming() {
   const nw = nextWeek.toISOString().split('T')[0];
 
   const filtered = tasks
-    .filter(t => !t.done && t.deadline && t.deadline >= today() && t.deadline <= nw)
+    .filter(t => !t.completed && t.deadline && t.deadline >= today() && t.deadline <= nw)
     .sort((a, b) => a.deadline < b.deadline ? -1 : 1);
 
   const el = document.getElementById('upcoming-tasks');

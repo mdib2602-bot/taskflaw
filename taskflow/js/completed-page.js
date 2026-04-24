@@ -1,7 +1,7 @@
 
 function renderCompleted() {
   const filtered = tasks
-    .filter(t => t.done)
+    .filter(t => t.completed)
     .sort((a, b) => (b.completedAt || '') > (a.completedAt || '') ? 1 : -1);
 
   const el = document.getElementById('completed-tasks');
@@ -14,6 +14,6 @@ function refreshPage() {
   renderCompleted();
 }
 
-window.addEventListener('DOMContentLoaded', function() {
+window.addEventListener('DOMContentLoaded', function () {
   renderCompleted();
 });

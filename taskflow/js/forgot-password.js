@@ -1,3 +1,14 @@
+const subtitles = {
+  email: 'Enter your email to receive a password reset link',
+  verify: 'Enter the 6-digit code sent to your email',
+  password: 'Choose a strong new password for your account'
+};
+
+function updateSubtitle(step) {
+  const sub = document.querySelector('.auth-sub');
+  if (sub) sub.textContent = subtitles[step];
+}
+
 function hideError() {
   document.getElementById('auth-error').style.display = 'none';
 }
@@ -26,37 +37,25 @@ async function handleSendCode() {
     return showError('Please enter your email address.');
   }
 
-  const users = getUsers();
-  const user = users.find(u => u.email === email);
-
-  if (!user) {
-    return showError('No account found with this email address.');
-  }
-
   try {
-    const response = await fetch('http://localhost:3000/send-verification-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
-    });
-
-    const data = await response.json();
+    const data = await apiSendResetCode(email);
 
     if (data.success) {
       currentEmail = email;
       hideError();
       showSuccess('✓ Verification code sent! Check your email.');
-      
+      updateSubtitle('verify');
+
       document.getElementById('step-email').style.display = 'none';
       document.getElementById('step-verification').style.display = 'block';
       document.getElementById('step-new-password').style.display = 'none';
-      
+
       document.getElementById('verification-code').focus();
     } else {
       showError(data.error || 'Failed to send code');
     }
   } catch (error) {
-    showError('Server error. Make sure backend is running on localhost:3000');
+    showError('Server error. Make sure backend is running.');
   }
 }
 
@@ -68,23 +67,18 @@ async function handleVerifyCode() {
   }
 
   try {
-    const response = await fetch('http://localhost:3000/verify-code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: currentEmail, code })
-    });
-
-    const data = await response.json();
+    const data = await apiVerifyCode(currentEmail, code);
 
     if (data.success) {
       currentResetToken = data.token;
       hideError();
       showSuccess('✓ Code verified! Set your new password.');
-      
+      updateSubtitle('password');
+
       document.getElementById('step-email').style.display = 'none';
       document.getElementById('step-verification').style.display = 'none';
       document.getElementById('step-new-password').style.display = 'block';
-      
+
       document.getElementById('new-password').focus();
     } else {
       showError(data.error || 'Invalid code');
@@ -119,26 +113,20 @@ async function handleResetPassword() {
   }
 
   try {
-    const response = await fetch('http://localhost:3000/update-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: currentEmail, token: currentResetToken, newPassword })
-    });
-
-    const data = await response.json();
+    const data = await apiUpdatePassword(currentEmail, currentResetToken, newPassword);
 
     if (data.success) {
       hideError();
       showSuccess('✓ Password reset successful! Redirecting to login...');
-      
+
       setTimeout(() => {
         window.location.href = '../index.html';
       }, 2000);
     } else {
-      showError(data.error || 'Failed to reset password');
+      showError(data.error || 'Failed to update password');
     }
   } catch (error) {
-    showError('Server error. Make sure backend is running.');
+    showError('Server error. Please try again.');
   }
 }
 
@@ -146,6 +134,8 @@ function backToEmail() {
   currentEmail = '';
   currentResetToken = '';
   hideError();
+  document.getElementById('auth-success').style.display = 'none';
+  updateSubtitle('email');
   document.getElementById('step-email').style.display = 'block';
   document.getElementById('step-verification').style.display = 'none';
   document.getElementById('step-new-password').style.display = 'none';

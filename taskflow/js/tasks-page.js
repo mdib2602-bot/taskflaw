@@ -12,8 +12,8 @@ function renderAllTasks() {
 
   let filtered = [...tasks];
 
-  if (currentFilter === 'pending')   filtered = filtered.filter(t => !t.done);
-  if (currentFilter === 'completed') filtered = filtered.filter(t => t.done);
+  if (currentFilter === 'pending')   filtered = filtered.filter(t => !t.completed);
+  if (currentFilter === 'completed') filtered = filtered.filter(t => t.completed);
   if (currentFilter === 'high')      filtered = filtered.filter(t => t.priority === 'high');
 
   if (search) {

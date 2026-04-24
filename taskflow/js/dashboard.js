@@ -13,9 +13,9 @@
 
 function refreshStats() {
   const total   = tasks.length;
-  const done    = tasks.filter(t => t.done).length;
+  const done    = tasks.filter(t => t.completed).length;
   const pending = total - done;
-  const overdue = tasks.filter(t => !t.done && isOverdue(t.deadline)).length;
+  const overdue = tasks.filter(t => !t.completed && isOverdue(t.deadline)).length;
   const pct     = total ? Math.round((done / total) * 100) : 0;
 
   document.getElementById('stat-total').textContent   = total;
@@ -28,7 +28,7 @@ function refreshStats() {
 
 function renderDashboard() {
   const upcoming = tasks
-    .filter(t => !t.done)
+    .filter(t => !t.completed)
     .sort((a, b) => (a.deadline || '9999') < (b.deadline || '9999') ? -1 : 1)
     .slice(0, 5);
 
