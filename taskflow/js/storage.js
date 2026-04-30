@@ -1,4 +1,4 @@
-const API_URL = 'http://localhost:5000';
+const API_URL = 'http://localhost:5001';
 
 function getToken() {
   return localStorage.getItem('tf_token');
@@ -22,12 +22,11 @@ function clearCurrentUser() {
 }
 
 function handleLogout() {
-  clearCurrentUser();
-  // If we are already on index.html, just reload, else navigate to it.
+  // Navigate to the logout confirmation page
   if (window.location.pathname.endsWith('index.html')) {
-    window.location.reload();
+     // Already on index, do nothing or show message
   } else {
-    window.location.href = '../index.html';
+    window.location.href = 'logout.html';
   }
 }
 
@@ -38,12 +37,28 @@ async function apiFetch(endpoint, options = {}) {
     ...(token ? { 'Authorization': `Bearer ${token}` } : {})
   };
   
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers
-  });
+  let response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers
+    });
+  } catch (networkError) {
+    // Server is not running or unreachable
+    console.warn('Server unreachable:', networkError.message);
+    throw new Error('Server is offline. Please start the backend server.');
+  }
   
-  const data = await response.json();
+  const contentType = response.headers.get('content-type');
+  let data;
+  if (contentType && contentType.includes('application/json')) {
+    data = await response.json();
+  } else {
+    const text = await response.text();
+    console.error('Expected JSON but got:', text.substring(0, 100));
+    throw new Error(`Server returned non-JSON response (${response.status}). Ensure the backend is running on the correct port.`);
+  }
+
   if (!response.ok) {
     throw new Error(data.error || 'API Error');
   }

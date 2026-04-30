@@ -1,25 +1,21 @@
 
-const currentUser = getCurrentUser();
+const currentUser = getCurrentUser() || { name: 'Guest' };
 const token = getToken();
-if (!currentUser || !token) {
-  window.location.href = '../index.html';
-}
+
 
 let tasks = [];
 
 async function loadTasks() {
   try {
     tasks = await apiGetTasks();
-    if (typeof refreshPage === 'function') {
-      refreshPage();
-    }
-    updateBadge();
   } catch (error) {
-    console.error("Failed to load tasks:", error);
-    if (error.message.includes('Access denied')) {
-      handleLogout();
-    }
+    console.warn("Failed to load tasks:", error.message);
+    tasks = [];
   }
+  if (typeof refreshPage === 'function') {
+    refreshPage();
+  }
+  updateBadge();
 }
 
 // Load tasks when script starts
@@ -99,8 +95,8 @@ function emptyHTML(msg) {
 /**
  * Category badge colour map.
  */
-const catBg = { Assignment: '#E1F5EE', Exam: '#FCEBEB', Project: '#FAEEDA', Reading: '#EAF3DE', Lab: '#E6F1FB', Other: '#F1EFE8' };
-const catText = { Assignment: '#085041', Exam: '#791F1F', Project: '#633806', Reading: '#27500A', Lab: '#0C447C', Other: '#444441' };
+const catBg = { Assignment: 'rgba(16, 185, 129, 0.1)', Exam: 'rgba(239, 68, 68, 0.1)', Project: 'rgba(139, 92, 246, 0.1)', Reading: 'rgba(6, 182, 212, 0.1)', Lab: 'rgba(245, 158, 11, 0.1)', Other: 'rgba(255, 255, 255, 0.05)' };
+const catText = { Assignment: '#10B981', Exam: '#EF4444', Project: '#8B5CF6', Reading: '#06B6D4', Lab: '#F59E0B', Other: '#9CA3AF' };
 
 function taskCardHTML(task) {
   const overdue = isOverdue(task.deadline) && !task.completed;
@@ -287,10 +283,7 @@ if (confirmModalEl) {
   });
 }
 
-function handleLogout() {
-  clearCurrentUser();
-  window.location.href = '../index.html';
-}
+
 
 
 

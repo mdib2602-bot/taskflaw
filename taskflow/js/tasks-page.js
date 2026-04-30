@@ -1,4 +1,5 @@
 
+let currentFilter = 'all';
 
 function setFilter(filter, el) {
   currentFilter = filter;

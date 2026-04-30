@@ -5,136 +5,94 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TaskFlow — Sign In</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 
   <div id="auth-screen">
-    <div class="auth-card">
-
-      <div class="auth-logo">
-        <div class="auth-logo-icon">T</div>
-        <span class="auth-logo-text">TaskFlow</span>
+    
+    <!-- Hero Side -->
+    <div class="auth-hero">
+      <div class="hero-content">
+        <img src="assets/hero.png" alt="TaskFlow Hero" class="hero-image">
+        <h1 class="hero-title">Elevate your <span>productivity</span> universe</h1>
+        <p class="hero-desc">The all-in-one workspace for students to track tasks, meet deadlines, and achieve academic excellence.</p>
       </div>
-
-      <h1 class="auth-heading" id="auth-heading">Welcome back</h1>
-      <p class="auth-sub" id="auth-sub">Sign in to access your study dashboard</p>
-
-      <div class="tab-row">
-        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
-        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
-      </div>
-
-      <div class="auth-error" id="auth-error"></div>
-
-      <!-- Login Form -->
-      <div id="form-login">
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input class="form-input" type="email" id="login-email" placeholder="you@university.edu" autocomplete="email">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password</label>
-          <input class="form-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
-        </div>
-        <button class="btn-primary" onclick="handleLogin()">Sign In →</button>
-        <div style="text-align: center; margin-top: 1rem;">
-          <a href="pages/forgot-password.html" style="color: var(--teal); font-size: 14px; text-decoration: none;">Forgot password?</a>
-        </div>
-      </div>
-
-      <!-- Register Form -->
-      <div id="form-register" style="display:none">
-        <div class="form-group">
-          <label class="form-label">Full Name</label>
-          <input class="form-input" type="text" id="reg-name" placeholder="Jane Smith">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Email</label>
-          <input class="form-input" type="email" id="reg-email" placeholder="you@gmail.com">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Country Code & Phone</label>
-          <div style="display: flex; gap: 8px;">
-            <select class="form-select" id="reg-country-code" style="flex: 0.6;">
-              <option value="+1">🇺🇸 +1 USA</option>
-              <option value="+44">🇬🇧 +44 UK</option>
-              <option value="+61">🇦🇺 +61 Australia</option>
-              <option value="+1">🇨🇦 +1 Canada</option>
-              <option value="+966">🇸🇦 +966 Saudi Arabia</option>
-              <option value="+971">🇦🇪 +971 UAE</option>
-              <option value="+974">🇶🇦 +974 Qatar</option>
-              <option value="+965">🇰🇼 +965 Kuwait</option>
-              <option value="+20">🇪🇬 +20 Egypt</option>
-              <option value="+212">🇲🇦 +212 Morocco</option>
-              <option value="+213">🇩🇿 +213 Algeria</option>
-              <option value="+216">🇹🇳 +216 Tunisia</option>
-              <option value="+91">🇮🇳 +91 India</option>
-              <option value="+86">🇨🇳 +86 China</option>
-              <option value="+81">🇯🇵 +81 Japan</option>
-              <option value="+82">🇰🇷 +82 South Korea</option>
-              <option value="+33">🇫🇷 +33 France</option>
-              <option value="+49">🇩🇪 +49 Germany</option>
-              <option value="+39">🇮🇹 +39 Italy</option>
-              <option value="+34">🇪🇸 +34 Spain</option>
-              <option value="+55">🇧🇷 +55 Brazil</option>
-              <option value="+52">🇲🇽 +52 Mexico</option>
-              <option value="+54">🇦🇷 +54 Argentina</option>
-              <option value="+27">🇿🇦 +27 South Africa</option>
-              <option value="+234">🇳🇬 +234 Nigeria</option>
-              <option value="+254">🇰🇪 +254 Kenya</option>
-              <option value="+31">🇳🇱 +31 Netherlands</option>
-              <option value="+46">🇸🇪 +46 Sweden</option>
-              <option value="+47">🇳🇴 +47 Norway</option>
-              <option value="+45">🇩🇰 +45 Denmark</option>
-              <option value="+41">🇨🇭 +41 Switzerland</option>
-              <option value="+43">🇦🇹 +43 Austria</option>
-              <option value="+32">🇧🇪 +32 Belgium</option>
-              <option value="+353">🇮🇪 +353 Ireland</option>
-              <option value="+358">🇫🇮 +358 Finland</option>
-              <option value="+48">🇵🇱 +48 Poland</option>
-              <option value="+420">🇨🇿 +420 Czech Republic</option>
-              <option value="+36">🇭🇺 +36 Hungary</option>
-              <option value="+40">🇷🇴 +40 Romania</option>
-              <option value="+30">🇬🇷 +30 Greece</option>
-              <option value="+90">🇹🇷 +90 Turkey</option>
-              <option value="+62">🇮🇩 +62 Indonesia</option>
-              <option value="+60">🇲🇾 +60 Malaysia</option>
-              <option value="+65">🇸🇬 +65 Singapore</option>
-              <option value="+66">🇹🇭 +66 Thailand</option>
-              <option value="+63">🇵🇭 +63 Philippines</option>
-              <option value="+1">🇵🇪 +1 Peru</option>
-              <option value="+56">🇨🇱 +56 Chile</option>
-              <option value="+57">🇨🇴 +57 Colombia</option>
-              <option value="+51">🇵🇪 +51 Peru</option>
-              <option value="+598">🇺🇾 +598 Uruguay</option>
-              <option value="+64">🇳🇿 +64 New Zealand</option>
-              <option value="+852">🇭🇰 +852 Hong Kong</option>
-              <option value="+886">🇹🇼 +886 Taiwan</option>
-              <option value="+92">🇵🇰 +92 Pakistan</option>
-              <option value="+880">🇧🇩 +880 Bangladesh</option>
-              <option value="+94">🇱🇰 +94 Sri Lanka</option>
-              <option value="+84">🇻🇳 +84 Vietnam</option>
-              <option value="+66">🇹🇭 +66 Thailand</option>
-              <option value="+880">🇧🇩 +880 Bangladesh</option>
-            </select>
-            <input class="form-input" type="tel" id="reg-phone" placeholder="Phone number" style="flex: 1;">
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Password</label>
-          <input class="form-input" type="password" id="reg-password" placeholder="Min. 8 chars, 1 number, 1 uppercase">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Confirm Password</label>
-          <input class="form-input" type="password" id="reg-password-confirm" placeholder="Confirm your password">
-        </div>
-        <button class="btn-primary" onclick="handleRegister()">Create Account →</button>
-      </div>
-
     </div>
+
+    <!-- Form Side -->
+    <div class="auth-form-side">
+      <div class="auth-card">
+
+        <div class="auth-logo">
+          <div class="auth-logo-icon">T</div>
+          <span class="auth-logo-text">TaskFlow</span>
+        </div>
+
+        <h1 class="auth-heading" id="auth-heading">Welcome</h1>
+        <p class="auth-sub" id="auth-sub">Don't have an account? <a href="#" onclick="switchTab('register')">Create one free →</a></p>
+
+        <div class="tab-row">
+          <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+        </div>
+
+        <div class="auth-error" id="auth-error"></div>
+
+        <!-- Login Form -->
+        <div id="form-login">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-input" type="email" id="login-email" placeholder="you@university.edu" autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <button class="btn-primary" onclick="handleLogin()">Sign In</button>
+          <a href="pages/forgot-password.html" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <!-- Register Form -->
+        <div id="form-register" style="display:none">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" id="reg-name" placeholder="Jane Smith">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" id="reg-email" placeholder="you@gmail.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <div style="display: flex; gap: 8px;">
+              <select class="form-select" id="reg-country-code" style="width: 100px;">
+                <option value="+1">+1</option>
+                <option value="+44">+44</option>
+                <option value="+966">+966</option>
+                <option value="+971">+971</option>
+                <option value="+20">+20</option>
+                <option value="+91">+91</option>
+              </select>
+              <input class="form-input" type="tel" id="reg-phone" placeholder="Phone number" style="flex: 1;">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" id="reg-password" placeholder="Min. 8 chars, 1 number, 1 uppercase">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm Password</label>
+            <input class="form-input" type="password" id="reg-password-confirm" placeholder="Confirm your password">
+          </div>
+          <button class="btn-primary" onclick="handleRegister()">Create Account</button>
+        </div>
+
+      </div>
+    </div>
+
   </div>
 
   <script src="js/storage.js"></script>

@@ -1,127 +1,40 @@
-# TaskFlow — Student Task Manager
+# 🎨 TaskFlow Frontend Assets
 
-A clean, fully functional student planner built with HTML, CSS, and JavaScript.
+This directory contains the client-side code for TaskFlow, including the **Nebula Glass** design system and the API integration logic.
 
----
+## 📂 Assets Overview
 
-## 📁 Folder Structure
+- **`index.html`**: The entry point. Handles user authentication (Sign In / Register).
+- **`pages/`**: Contains the core application views:
+  - `dashboard.html`: High-level overview, statistics, and urgent tasks.
+  - `tasks.html`: The central task hub with advanced filtering and search.
+  - `upcoming.html`: Focused view for tasks due within 7 days.
+  - `completed.html`: Archive of finished productivity goals.
+  - `logout.html`: The "Ready for a break?" session termination page.
+- **`css/`**: The styling engine.
+  - `style.css`: Global design tokens, typography, glassmorphism utilities, and common components (buttons, cards, modals).
+  - `dashboard.css`: Layout engine for the persistent sidebar and dashboard grid.
+  - `auth.css`: Styles for the login/register hero and form cards.
+- **`js/`**:
+  - `storage.js`: The API bridge. Connects the frontend to the Node.js backend.
+  - `tasks.js`: Shared utility functions for task rendering and date logic.
 
-```
-taskflow/
-│
-├── index.html              ← Login / Register page (start here)
-│
-├── pages/
-│   ├── dashboard.html      ← Main dashboard (stats + due soon)
-│   ├── tasks.html          ← All tasks with filter & search
-│   ├── upcoming.html       ← Tasks due in the next 7 days
-│   └── completed.html      ← Finished tasks
-│
-├── css/
-│   ├── style.css           ← Global variables, buttons, cards, modals
-│   ├── auth.css            ← Login / register page styles
-│   └── dashboard.css       ← Sidebar, layout, stats, filters
-│
-└── js/
-    ├── storage.js          ← Data layer (localStorage — swap for API later)
-    ├── auth.js             ← Login & register logic
-    ├── tasks.js            ← Shared task utilities (used on all pages)
-    ├── dashboard.js        ← Dashboard page logic
-    ├── tasks-page.js       ← All Tasks page logic
-    ├── upcoming-page.js    ← Upcoming page logic
-    └── completed-page.js   ← Completed page logic
-```
+## 🛠 Setup for Development
 
----
+1. Ensure the **Backend Server** is running (`node server.js` in the root).
+2. Use **Live Server** (VS Code Extension) to open `index.html`.
+3. All requests are routed through `js/storage.js` to `http://localhost:5001`.
 
-## 🚀 How to Run
+## 🌌 Design Tokens
 
-1. Open the `taskflow/` folder in **VS Code**
-2. Install the **Live Server** extension (by Ritwick Dey)
-3. Right-click `index.html` → **"Open with Live Server"**
-4. Register an account and start adding tasks!
-
-> **Note:** Opening HTML files directly via `file://` may cause issues with
-> relative paths. Always use Live Server or a local server.
+| Property | Value |
+| :--- | :--- |
+| **Primary (Violet)** | `#8B5CF6` |
+| **Secondary (Cyan)** | `#06B6D4` |
+| **Background (Deep)** | `#02040A` |
+| **Glass Blur** | `12px` |
+| **Glass Border** | `rgba(255, 255, 255, 0.125)` |
 
 ---
 
-## 🛠 Technologies Used
-
-| File type | Language | Purpose |
-|-----------|----------|---------|
-| `.html`   | HTML     | Page structure |
-| `.css`    | CSS      | Styling & layout |
-| `.js`     | JavaScript | Logic & interactivity |
-
----
-
-## 🔌 Upgrading to a Real Backend
-
-The `js/storage.js` file is the **only file you need to change** to connect a
-PHP/Laravel backend. Replace each function with a `fetch()` call:
-
-```js
-// BEFORE (localStorage)
-function getTasks(email) {
-  return JSON.parse(localStorage.getItem('tf_tasks_' + email) || '[]');
-}
-
-// AFTER (PHP API)
-async function getTasks(email) {
-  const res = await fetch('/api/tasks?email=' + email);
-  return await res.json();
-}
-```
-
-### Suggested API Endpoints
-
-| Method | URL | Action |
-|--------|-----|--------|
-| POST   | `/api/register` | Create user |
-| POST   | `/api/login`    | Authenticate user |
-| GET    | `/api/tasks`    | Get all tasks for user |
-| POST   | `/api/tasks`    | Create new task |
-| PUT    | `/api/tasks/{id}` | Update task |
-| DELETE | `/api/tasks/{id}` | Delete task |
-
-### MySQL Tables
-
-```sql
-CREATE TABLE users (
-  id         INT AUTO_INCREMENT PRIMARY KEY,
-  name       VARCHAR(100) NOT NULL,
-  email      VARCHAR(100) UNIQUE NOT NULL,
-  password   VARCHAR(255) NOT NULL,  -- use password_hash() in PHP
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE tasks (
-  id          INT AUTO_INCREMENT PRIMARY KEY,
-  user_id     INT NOT NULL,
-  title       VARCHAR(255) NOT NULL,
-  description TEXT,
-  deadline    DATE,
-  priority    ENUM('low','medium','high') DEFAULT 'medium',
-  category    VARCHAR(50),
-  done        TINYINT(1) DEFAULT 0,
-  completed_at DATETIME,
-  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
-```
-
----
-
-## ✅ Features
-
-- User registration & login (with session)
-- Add, edit, delete tasks
-- Mark tasks as complete / incomplete
-- Filter by status and priority
-- Live search
-- Overdue detection & colour-coded badges
-- Progress bar
-- Responsive sidebar layout
-- Toast notifications
-- Keyboard shortcuts (Enter to submit, Esc to close)
+*For full project documentation and installation instructions, please refer to the [Main README](../README.md).*

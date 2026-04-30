@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
-const connectDB = async () => {
+const connectDB = async (uri) => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
+    const conn = await mongoose.connect(uri || process.env.MONGO_URI, {
       // These options are no longer required in recent versions of mongoose,
       // but good to keep in mind if using older versions.
     });

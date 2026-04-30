@@ -1,7 +1,8 @@
 const dns = require('dns');
 dns.setServers(['8.8.8.8', '8.8.4.4']);
 
-require('dotenv').config();
+
+
 const express = require('express');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
@@ -12,15 +13,19 @@ const connectDB = require('./config/db');
 const User = require('./models/User');
 const Task = require('./models/Task');
 
+// Configuration
+const PORT = 5001;
+const JWT_SECRET = 'supersecretkey123';
+const MONGO_URI = 'mongodb+srv://mado69:Kyliedoyou69@cluster0.gdfaoqj.mongodb.net/taskflow?retryWrites=true&w=majority';
+const GMAIL_EMAIL = 'mdeeb5347@gmail.com';
+const GMAIL_PASSWORD = 'nbflzdhsoumtrgjf';
+
 // Connect to MongoDB
-connectDB();
+connectDB(MONGO_URI);
 
 const app = express();
 app.use(express.json());
 app.use(cors());
-
-const PORT = process.env.PORT || 3000;
-const JWT_SECRET = process.env.JWT_SECRET || 'supersecretkey123';
 
 const authMiddleware = (req, res, next) => {
   const token = req.header('Authorization')?.replace('Bearer ', '');
@@ -40,8 +45,8 @@ let resetTokens = {};
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.GMAIL_EMAIL || 'your-email@gmail.com',
-    pass: process.env.GMAIL_PASSWORD || 'your-app-password'
+    user: GMAIL_EMAIL,
+    pass: GMAIL_PASSWORD
   }
 });
 
@@ -106,7 +111,7 @@ app.post('/send-verification-code', async (req, res) => {
   verificationCodes[email] = { code: verificationCode, expiry: codeExpiry };
 
   const mailOptions = {
-    from: process.env.GMAIL_EMAIL || 'your-email@gmail.com',
+    from: GMAIL_EMAIL,
     to: email,
     subject: 'TaskFlow — Password Reset Verification Code',
     html: `
